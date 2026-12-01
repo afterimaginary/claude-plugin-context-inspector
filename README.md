@@ -1,13 +1,13 @@
 # Context Inspector
 
-See the summaries Claude Code writes when it compacts a conversation. The app never shows them.
+A Claude Code plugin and mod that shows the summaries Claude Code writes when it compacts a conversation. Claude Code never shows them.
 
 When a conversation gets long, Claude Code compacts it: it replaces the earlier messages with a
 summary that Claude writes, and from then on that summary is all Claude remembers of them. The
-app shows only a "compacted" marker, never the summary itself, so you can't see what Claude kept,
+interface shows only a "compacted" marker, never the summary itself, so you can't see what Claude kept,
 what it dropped, or how its picture of the work changed from one compaction to the next.
 
-This plugin adds a panel that shows:
+It installs as a plugin, and as a mod it adds a panel to Claude Code's own interface, beside the conversation, that shows:
 
 - **The summary** from the latest compaction, in full.
 - **Past compactions.** Every summary from the conversation, not only the latest.
@@ -31,10 +31,16 @@ This plugin adds a panel that shows:
   - **Inline:** the whole summary with added and removed lines marked.
 - **Every compaction.** Step through earlier compactions with the arrows or the menu.
 
-Open it with the `N×` badge in the footer (it appears once the conversation has compacted) or
+It works in the Claude Code terminal, where the panel docks beside the transcript, and in the Claude desktop app. Open it with the `N×` badge in the footer (it appears once the conversation has compacted) or
 with `/compacted`. `/compacted inline 2` opens compaction #2's summary on the Inline tab; the
 words `summary`, `sections`, `inline` and `overview` and a compaction number work in any order.
 Sizes are estimates, at about four characters to a token.
+
+In the terminal, the overview and `/compacted inline 3`:
+
+<img src="docs/terminal-overview.png" alt="Claude Code in a terminal with the panel docked on the right, showing the overview of what is in context after compaction #3" width="800">
+
+<img src="docs/terminal-inline.png" alt="The same terminal with the panel on the Inline tab: compaction #3's summary with added, removed and changed lines marked against #2" width="800">
 
 ## Install
 
@@ -58,7 +64,7 @@ then **Add plugin**.
 
 ## How it works
 
-The plugin reads the current session's transcript under `~/.claude/projects/`, found by session
+It's a plugin whose hooks module is a Claude Code mod: it draws its own pane, footer badge and `/compacted` command inside Claude Code's interface, rather than a separate app or web page. It reads the current session's transcript under `~/.claude/projects/`, found by session
 id. It reads it at session start and again after each compaction, and only the rows around each
 compaction boundary. Nothing leaves your machine.
 
