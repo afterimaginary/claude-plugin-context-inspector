@@ -1,4 +1,5 @@
 import { expect, test } from 'claude-code/testing'
+import type { TestBody } from 'claude-code/testing'
 
 import { cleanSummary, diffSummaries, inlineDiff, keptMessages, pairChanges, parseCompactions, wordDiff } from '../hooks/parse'
 
@@ -89,7 +90,7 @@ const STORED = {
   open: ['summary', 'files'],
 }
 
-const seed = (on: Parameters<Parameters<typeof test>[1]>[1], extra: Record<string, unknown> = {}) =>
+const seed = (on: Parameters<TestBody>[1], extra: Record<string, unknown> = {}) =>
   on('state.get', (_, e) => {
     const value = ({ ...STORED, ...extra } as Record<string, unknown>)[e.key]
 
@@ -97,8 +98,8 @@ const seed = (on: Parameters<Parameters<typeof test>[1]>[1], extra: Record<strin
   })
 
 const PANE_PROPS = { title: 'Compaction', isFocused: false, bodyColumns: 60, placement: 'dock', scroll: { offset: 0, bodyRows: 40 }, view: {} } as const
-const mountPane = ($: Parameters<Parameters<typeof test>[1]>[0]) =>
-  $.ui.mount({ plugin: 'compaction-viewer', component: 'Pane', requestId: 'compaction', surface: 'desktop', props: PANE_PROPS })
+const mountPane = ($: Parameters<TestBody>[0]) =>
+  $.ui.mount({ plugin: 'context-inspector', component: 'Pane', requestId: 'compaction', surface: 'desktop', props: PANE_PROPS })
 
 test('the overview lists what is in context, with the compaction menu', async ($, on) => {
   seed(on)
@@ -132,12 +133,12 @@ test('the summary page diffs inline', async ($, on) => {
 test('the footer badge shows the count', async ($, on) => {
   seed(on)
   const footer = await $.ui.mount({
-    plugin: 'compaction-viewer',
+    plugin: 'context-inspector',
     component: 'SessionMode',
     surface: 'desktop',
     props: { modes: [] },
   })
-  expect(await footer.find({ type: 'Button', key: 'compacted-chip', label: '\u20022×\u2002' })).toBeTruthy()
+  expect((await footer.find({ type: 'Button', key: 'compacted-chip' }))?.props.label).toBe('\u20022×\u2002')
   await footer.unmount()
 })
 

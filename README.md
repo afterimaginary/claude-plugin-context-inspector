@@ -1,6 +1,10 @@
 # Context Inspector
 
+[![CI](https://github.com/afterimaginary/claude-plugin-context-inspector/actions/workflows/ci.yml/badge.svg)](https://github.com/afterimaginary/claude-plugin-context-inspector/actions/workflows/ci.yml)
+
 A Claude Code plugin and mod that shows the summaries Claude Code writes when it compacts a conversation. Claude Code never shows them.
+
+**Status:** experimental. It depends on Claude Code's plugin and mod API, which is still changing, so a Claude Code update can break it. Tested on Claude Code 2.1.327.
 
 When a conversation gets long, Claude Code compacts it: it replaces the earlier messages with a
 summary that Claude writes, and from then on that summary is all Claude remembers of them. The
@@ -34,7 +38,7 @@ It installs as a plugin, and as a mod it adds a panel to Claude Code's own inter
 It works in the Claude Code terminal, where the panel docks beside the transcript, and in the Claude desktop app. Open it with the `N×` badge in the footer (it appears once the conversation has compacted) or
 with `/compacted`. `/compacted inline 2` opens compaction #2's summary on the Inline tab; the
 words `summary`, `sections`, `inline` and `overview` and a compaction number work in any order.
-Sizes are estimates, at about four characters to a token.
+Sizes are estimates, at about four characters to a token. The screenshots come from a synthetic sample project, not a real conversation.
 
 In the terminal, the overview and `/compacted inline 3`:
 
@@ -47,7 +51,7 @@ In the terminal, the overview and `/compacted inline 3`:
 At the prompt of a Claude Code terminal session:
 
 ```
-/plugin install compaction-viewer --marketplace afterimaginary/claude-plugin-context-inspector
+/plugin install context-inspector --marketplace afterimaginary/claude-plugin-context-inspector
 ```
 
 Answer `y` to add the marketplace, then pick a scope (user scope loads it in every session).
@@ -55,7 +59,7 @@ Answer `y` to add the marketplace, then pick a scope (user scope loads it in eve
 From a shell:
 
 ```bash
-claude plugin install compaction-viewer --marketplace afterimaginary/claude-plugin-context-inspector
+claude plugin install context-inspector --marketplace afterimaginary/claude-plugin-context-inspector
 ```
 
 In the Claude desktop app, where `/plugin` does not run: click **+** next to the prompt box,
@@ -70,12 +74,16 @@ compaction boundary. Nothing leaves your machine.
 
 ## Development
 
+The code is TypeScript and TSX in `hooks/`, run by Claude Code itself: there is no build step and no npm dependencies. `claude plugin validate .` checks the manifests and type-checks the hooks, types and tests against the plugin API typings that ship with Claude Code. `claude plugin test .` runs the tests in `tests/`.
+
 ```bash
-claude plugin validate .
+claude plugin validate --strict .
 claude plugin test .
 ```
 
-To run it from this folder while you change it, start Claude Code with `--plugin-dir .`.
+CI runs both on every push and pull request, with the Claude Code version pinned to the one tested above. Neither needs a Claude login.
+
+To run it from this folder while you change it, start Claude Code with `--plugin-dir .`. Editors pick up the typings from `tsconfig.json` once Claude Code has written them to `.claude-plugin/types/`.
 
 ## License
 

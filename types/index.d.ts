@@ -42,7 +42,7 @@ export type View = 'overview' | 'summary'
 
 declare module 'claude-code' {
   interface PluginState {
-    'compaction-viewer': {
+    'context-inspector': {
       compactions: Shaped<Compaction[]>
       selected: number | null
       view: View
