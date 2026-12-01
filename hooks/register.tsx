@@ -439,6 +439,7 @@ export const register: Register = on => {
       { label: 'Instructions', tokens: sizeOf(ctx.instructions), color: COLORS.instructions },
     ]
     const known = parts.reduce((sum, p) => sum + p.tokens, 0)
+    const barHeight = e.surface === 'terminal' ? 1 : 0.3
     const rest = c.postTokens === undefined ? 0 : Math.max(0, c.postTokens - known)
     const total = known + rest
 
@@ -480,11 +481,12 @@ export const register: Register = on => {
         </Box>
         {/* The setup is most of the context and the same each time, so the bar shows only what the compaction brought back. */}
         <Box flexDirection="column" gap="xs">
-          <Box flexDirection="row" height={0.3} overflow="hidden">
+          {/* A terminal draws whole rows only and would round a thin bar away. */}
+          <Box flexDirection="row" height={barHeight} overflow="hidden">
             {parts
               .filter(p => p.tokens > 0)
               .map(p => (
-                <Box key={`bar-${p.label}`} flexGrow={Math.max(1, Math.round((p.tokens / known) * 1000))} height={0.3} backgroundColor={p.color} />
+                <Box key={`bar-${p.label}`} flexGrow={Math.max(1, Math.round((p.tokens / known) * 1000))} height={barHeight} backgroundColor={p.color} />
               ))}
           </Box>
           <Text dimColor>
