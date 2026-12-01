@@ -1,6 +1,11 @@
 {
-  "name": "compaction-viewer",
+  "name": "context-inspector",
   "version": "0.1.0",
-  "description": "A Claude Code plugin and mod that shows what Claude kept when it compacted the conversation: the latest summary, what changed, and a timeline",
+  "description": "See the summaries Claude Code writes when it compacts a conversation: the latest summary, what changed between compactions, and what else is in context",
+  "author": { "name": "afterimaginary", "url": "https://afterimaginary.dev" },
+  "homepage": "https://github.com/afterimaginary/claude-plugin-context-inspector",
+  "repository": "https://github.com/afterimaginary/claude-plugin-context-inspector",
+  "license": "MIT",
+  "keywords": ["compaction", "context", "mod"],
   "types": "./types/index.d.ts"
 }

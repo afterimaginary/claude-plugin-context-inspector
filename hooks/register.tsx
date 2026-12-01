@@ -7,17 +7,17 @@ import { diffSummaries, formatTokens, formatWhen, inlineDiff, keptMessages, pars
 
 const PANE = 'compaction'
 const TITLE = 'Compaction'
-// The widest request the desktop was seen to honor (about a third of the window); 130 and 400 were ignored outright.
+// The desktop app caps the pane at about a third of the window and ignores requests outside a set range; 100 columns gets that third.
 const PANE_COLUMNS = 100
 
 // Change the tag when Compaction's fields change: it declines what an earlier version stored.
-const compactions = atom({ plugin: 'compaction-viewer', key: 'compactions' } as const, [], {
+const compactions = atom({ plugin: 'context-inspector', key: 'compactions' } as const, [], {
   shape: 'compactions-3',
 })
-const selected = atom({ plugin: 'compaction-viewer', key: 'selected' } as const, null)
-const view = atom({ plugin: 'compaction-viewer', key: 'view' } as const, 'overview')
-const summaryTab = atom({ plugin: 'compaction-viewer', key: 'summaryTab' } as const, 'summary')
-const open = atom({ plugin: 'compaction-viewer', key: 'open' } as const, ['summary'])
+const selected = atom({ plugin: 'context-inspector', key: 'selected' } as const, null)
+const view = atom({ plugin: 'context-inspector', key: 'view' } as const, 'overview')
+const summaryTab = atom({ plugin: 'context-inspector', key: 'summaryTab' } as const, 'summary')
+const open = atom({ plugin: 'context-inspector', key: 'open' } as const, ['summary'])
 
 // Theme keys only color text; the bar and swatches need raw colors to draw as backgrounds too.
 const COLORS = {
@@ -84,7 +84,7 @@ const READ_LIMIT = 4 * 1024 * 1024
 async function findTranscript($: EngineInterface) {
   if (transcript) return transcript
   // A development aid: read this transcript instead of the session's own.
-  const fixture = await $.env.get('COMPACTION_VIEWER_FIXTURE')
+  const fixture = await $.env.get('CONTEXT_INSPECTOR_FIXTURE')
   if (fixture) return (transcript = fixture)
   const home = (await $.env.get('HOME')) ?? (await $.env.get('USERPROFILE'))
   const id = await $.session.id()
@@ -191,7 +191,7 @@ export const register: Register = on => {
       argumentHint: '[summary|sections|inline] [#]',
     })
     // With test data loaded, the pane opens as the session starts.
-    const isDev = Boolean(await $.env.get('COMPACTION_VIEWER_FIXTURE'))
+    const isDev = Boolean(await $.env.get('CONTEXT_INSPECTOR_FIXTURE'))
     void scan($)
       .then(() => (isDev ? openPane($) : undefined))
       .catch(() => undefined)

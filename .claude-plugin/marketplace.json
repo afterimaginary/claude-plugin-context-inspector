@@ -1,5 +1,6 @@
 {
   "name": "context-inspector",
   "owner": { "name": "afterimaginary" },
-  "plugins": [{ "name": "compaction-viewer", "source": "./" }]
+  "description": "Context Inspector, a Claude Code plugin that shows what Claude kept when it compacted the conversation",
+  "plugins": [{ "name": "context-inspector", "source": "./" }]
 }
