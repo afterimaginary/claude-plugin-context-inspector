@@ -1,6 +1,6 @@
 {
   "name": "context-inspector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "See the summaries Claude Code writes when it compacts a conversation: the latest summary, what changed between compactions, and what else is in context",
   "author": { "name": "afterimaginary", "url": "https://afterimaginary.dev" },
   "homepage": "https://github.com/afterimaginary/claude-plugin-context-inspector",
