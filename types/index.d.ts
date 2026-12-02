@@ -49,6 +49,8 @@ declare module 'claude-code' {
       summaryTab: Tab
       /** The overview rows shown open, by id. */
       open: string[]
+      /** Why the pane has nothing to show, when the transcript couldn't be found or read. */
+      problem: string | null
     }
   }
 }

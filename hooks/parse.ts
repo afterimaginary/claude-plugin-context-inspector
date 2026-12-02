@@ -1,4 +1,4 @@
-import type { Compaction, CompactionContext, KeptMessage } from '../types'
+import type { Compaction, CompactionContext, KeptMessage, Tab, View } from '../types'
 
 type Row = Record<string, unknown>
 
@@ -44,10 +44,10 @@ const str = (value: unknown) => (typeof value === 'string' ? value : '')
 const list = (value: unknown): Row[] =>
   Array.isArray(value) ? value.filter((v): v is Row => v !== null && typeof v === 'object') : []
 
-/** About four characters to a token: close enough to size things against each other. */
 /** How many lines of a plan the overview shows. */
 const PREVIEW_LINES = 6
 
+/** About four characters to a token: close enough to size things against each other. */
 export const estimateTokens = (text: string) => Math.round(text.length / 4)
 
 const emptyContext = (meta: Row): CompactionContext => ({
@@ -235,14 +235,16 @@ const splitHeading = (text: string) => {
 export const sectionsOf = (summary: string): Section[] => {
   const sections: Section[] = []
   let current: Section = { title: 'Summary', lines: [] }
+  // The last numbered heading's number: lines before the first heading don't count as a section here.
+  let numbered = 0
 
   for (const raw of summary.split('\n')) {
     const isTopLevel = raw.length > 0 && raw[0] !== ' ' && raw[0] !== '\t'
     const heading = isTopLevel ? HEADING.exec(raw) : null
-    const opened = sections.length + (current.title === 'Summary' && current.lines.length === 0 ? 0 : 1)
-    const isNext = heading !== null && (heading[1] !== undefined || Number(heading[2]) === opened + 1)
+    const isNext = heading !== null && (heading[1] !== undefined || Number(heading[2]) === numbered + 1)
     if (heading && isNext) {
       if (current.lines.length > 0 || current.title !== 'Summary') sections.push(current)
+      if (heading[2] !== undefined) numbered = Number(heading[2])
       const { title, rest } = splitHeading(heading[3] ?? '')
       current = { title, lines: rest ? [rest] : [] }
       continue
@@ -470,12 +472,27 @@ export const formatWhen = (iso: string) => {
   return `${MONTHS[date.getMonth()]} ${date.getDate()}, ${hours}:${pad(date.getMinutes())} ${half}`
 }
 
-export const formatAgo = (iso: string, now: number) => {
-  const minutes = Math.round((now - new Date(iso).getTime()) / 60000)
-  if (!Number.isFinite(minutes)) return ''
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes} min ago`
-  const hours = Math.round(minutes / 60)
+const TABS: readonly string[] = ['summary', 'sections', 'inline'] satisfies Tab[]
 
-  return hours < 48 ? `${hours} h ago` : `${Math.round(hours / 24)} days ago`
+export type GoTo = { index?: number; view?: View; tab?: Tab }
+
+/**
+ * `/compacted inline 2`: a page, a tab and a compaction (counted from 1), in any order; a later word
+ * wins over an earlier one, and a word it doesn't know, or a number past `count`, is passed over.
+ */
+export const parseGoTo = (args: string, count: number): GoTo => {
+  const to: GoTo = {}
+  for (const word of args.trim().toLowerCase().split(/\s+/).filter(Boolean)) {
+    const n = Number(word.replace(/^#/, ''))
+    if (Number.isInteger(n) && n >= 1 && n <= count) {
+      to.index = n - 1
+    } else if (word === 'overview') {
+      to.view = 'overview'
+    } else if (TABS.includes(word)) {
+      to.view = 'summary'
+      to.tab = word as Tab
+    }
+  }
+
+  return to
 }
