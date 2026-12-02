@@ -78,10 +78,6 @@ To run it from this folder while you change it, start Claude Code with `--plugin
 
 The code is in three parts: `hooks/transcript.ts` finds and reads the transcript, `hooks/parse.ts` turns its rows into compactions and diffs, and `hooks/pane.tsx` draws them. The tests use a synthetic transcript in `tests/fixtures/` with the row shapes Claude Code 2.1.327 writes.
 
-## How this was built
-
-A small experiment I built quickly with Claude Code.
-
 ## License
 
 MIT
