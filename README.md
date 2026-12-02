@@ -80,7 +80,7 @@ The code is in three parts: `hooks/transcript.ts` finds and reads the transcript
 
 ## How this was built
 
-A small experiment built quickly with Claude Code; I reviewed the diffs.
+A small experiment I built quickly with Claude Code.
 
 ## License
 
